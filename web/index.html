@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Una Pa' La Sed | Licorería premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--black:#070604;--surface:#15120b;--surface2:#1f1a10;--gold:#f6c745;--gold2:#ffe58a;--gold3:#a66f08;--cream:#fff7df;--muted:#c8bd9d;--line:rgba(246,199,69,.26);--red:#e07060;--green:#7fd6a5}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;color:#fff;font-family:'DM Sans',sans-serif;background:linear-gradient(180deg,rgba(7,6,4,.84),rgba(7,6,4,.92)),url('Imagenes/promo-premium.jpg') center/cover no-repeat;display:flex;flex-direction:column}
+    .top{display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,6vw,88px);border-bottom:1px solid var(--line);background:rgba(7,6,4,.68);backdrop-filter:blur(14px)}
+    .brand{display:flex;gap:12px;align-items:center;color:var(--gold);font-family:'Playfair Display',serif;font-weight:700}
+    .brand-icon{width:40px;height:45px;background:url('Imagenes/neins-logo.svg') center/contain no-repeat}
+    .login-link{border:1px solid var(--line);border-radius:9px;padding:10px 18px;color:var(--cream);text-decoration:none;font-weight:700;background:rgba(246,199,69,.08);cursor:pointer;font-family:inherit;font-size:14px}
+    .login-link:hover{background:var(--gold);border-color:var(--gold);color:#171104}
+    .hero{flex:1;display:grid;place-items:center;padding:clamp(42px,7vw,82px) 20px}
+    .hero-card{max-width:760px;width:min(100%,760px);text-align:center;padding:clamp(30px,5vw,58px);background:linear-gradient(180deg,rgba(21,18,11,.88),rgba(12,10,6,.86));border:1px solid var(--line);border-radius:14px;box-shadow:0 28px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(18px)}
+    .eyebrow{color:var(--gold);letter-spacing:3px;text-transform:uppercase;font-size:12px;font-weight:700}
+    .hero h1{font:700 clamp(36px,6vw,64px)/1.02 'Playfair Display',serif;margin:14px auto;color:var(--cream);max-width:720px}
+    .hero p{color:var(--muted);font-size:17px;line-height:1.65;max-width:590px;margin:0 auto 30px}
+    .actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+    .btn{padding:14px 22px;border-radius:9px;text-decoration:none;font-weight:800;min-width:180px;border:none;cursor:pointer;font-family:inherit;font-size:15px}
+    .primary{background:linear-gradient(135deg,#ffe080,var(--gold));color:#151105}
+    .secondary{border:1px solid var(--line);color:var(--cream);background:rgba(0,0,0,.24)}
+    .primary:hover,.secondary:hover{transform:translateY(-2px)}
+    .footer{text-align:center;padding:20px;color:#9d947f;font-size:13px}
+
+    /* --- Panel de login --- */
+    #login-view{display:none;max-width:420px;margin:0 auto;text-align:left;background:rgba(12,10,6,.78);border:1px solid var(--line);border-radius:12px;padding:30px;box-shadow:0 18px 60px rgba(0,0,0,.45);backdrop-filter:blur(18px)}
+    #login-view .eyebrow{text-align:center;display:block}
+    #login-view h1{font-size:clamp(28px,5vw,38px);text-align:center}
+    .field{margin-bottom:16px}
+    .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:500}
+    .field input{width:100%;padding:12px 14px;border-radius:9px;border:1px solid var(--line);background:#090806;color:var(--cream);font-size:15px;font-family:inherit}
+    .field input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,199,69,.16)}
+    .form-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;font-size:13px;color:var(--muted)}
+    .form-row a{color:var(--gold);text-decoration:none}
+    .form-row a:hover{text-decoration:underline}
+    .check-label{display:flex;align-items:center;gap:6px}
+    .btn-submit{width:100%;padding:14px;border-radius:9px;font-weight:800;font-size:15px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#151105;border:none;cursor:pointer}
+    .btn-submit:hover{transform:translateY(-2px)}
+    .btn-submit.loading{opacity:.65;cursor:not-allowed;pointer-events:none}
+    .back-link{display:block;text-align:center;margin-top:18px;color:var(--muted);text-decoration:none;font-size:13px}
+    .back-link:hover{color:var(--gold)}
+    .card-footer{text-align:center;margin-top:18px;font-size:13px;color:var(--muted)}
+    .card-footer a{color:var(--gold);text-decoration:none}
+    #msg-alert{display:none;align-items:center;gap:10px;padding:12px 14px;border-radius:9px;margin-bottom:18px;font-size:14px}
+    .alert-error{background:rgba(224,112,96,.14);border:1px solid rgba(224,112,96,.4);color:#ffb7ab}
+    .alert-success{background:rgba(93,186,125,.14);border:1px solid rgba(93,186,125,.4);color:#a8e6bb}
+
+    @media(max-width:560px){.top{padding:18px}.login-link{padding:9px 12px}.hero{padding:34px 16px}.hero-card{padding:28px 20px}.btn{width:100%}#login-view{padding:22px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-icon"></span><span>UNA PA' LA SED</span></div>
+    <a class="login-link" href="Vista/Login.jsp">Iniciar sesión</a>
+  </header>
+
+  <main class="hero">
+    <section class="hero-card">
+
+      <!-- Vista de bienvenida -->
+      <div id="welcome-view">
+        <div class="eyebrow">Licorería premium</div>
+        <h1>Tu brindis empieza aquí.</h1>
+        <p>Explora nuestro catálogo, administra tu crédito y compra tus productos favoritos de forma simple y segura.</p>
+        <div class="actions">
+          <a class="btn primary" href="Vista/RegistroUsuario.jsp">Registrarme</a>
+          <a class="btn secondary" href="Vista/Login.jsp">Iniciar sesión</a>
+        </div>
+      </div>
+
+      <!-- Vista de login -->
+      <div id="login-view">
+        <div class="eyebrow">Licorería premium</div>
+        <h1>Iniciar sesión</h1>
+
+        <div id="msg-alert"></div>
+
+        <form action="LoginServlet" method="POST" id="login-form" autocomplete="on">
+          <div class="field">
+            <label for="correo">Correo electrónico</label>
+            <input type="email" name="txtCorreo" id="correo" placeholder="usuario@correo.com" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="clave">Contraseña</label>
+            <input type="password" name="txtClave" id="clave" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+          <div class="form-row">
+            <label class="check-label"><input type="checkbox" name="recordar" id="recordar"> Recordarme</label>
+            <a href="Vista/RecuperarClave.jsp">¿Olvidaste tu contraseña?</a>
+          </div>
+          <button type="submit" class="btn-submit" id="btn-submit">Ingresar</button>
+        </form>
+
+        <div class="card-footer">¿No tienes cuenta? <a href="Vista/RegistroUsuario.jsp">Regístrate aquí</a></div>
+        <a href="#" class="back-link" id="btn-back">← Volver</a>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">© 2026 Una Pa' La Sed · Solo para mayores de edad.</footer>
+
+  <script>
+    var welcomeView = document.getElementById('welcome-view');
+    var loginView   = document.getElementById('login-view');
+
+    function showLogin() {
+      welcomeView.style.display = 'none';
+      loginView.style.display   = 'block';
+    }
+    function showWelcome() {
+      loginView.style.display   = 'none';
+      welcomeView.style.display = 'block';
+    }
+
+    var openLogin = document.getElementById('btn-open-login');
+    var openLogin2 = document.getElementById('btn-open-login-2');
+    if (openLogin) openLogin.addEventListener('click', showLogin);
+    if (openLogin2) openLogin2.addEventListener('click', showLogin);
+    document.getElementById('btn-back').addEventListener('click', function(e){
+      e.preventDefault();
+      showWelcome();
+    });
+
+    // ── Mensajes por parámetros de URL (los que envía LoginServlet) ──
+    var params  = new URLSearchParams(window.location.search);
+    var alertEl = document.getElementById('msg-alert');
+
+    function showAlert(type, text) {
+      alertEl.className = 'alert-' + type;
+      alertEl.style.display = 'flex';
+      alertEl.textContent = text;
+      showLogin();
+    }
+
+    var err = params.get('error');
+    if (params.get('login') === '1') showLogin();
+    if      (err === '1')        showAlert('error', 'Correo o contraseña incorrectos. Vuelve a intentarlo.');
+    else if (err === 'db')       showAlert('error', 'Error de conexión con la base de datos. Intenta más tarde.');
+    else if (err === 'notables') showAlert('error', 'La base de datos está vacía. Importa el archivo SQL primero.');
+    else if (err === 'acceso')   showAlert('error', 'Acceso denegado. No tienes permiso para esa sección.');
+
+    if (params.get('registrado') === '1') showAlert('success', '¡Registro exitoso! Ya puedes iniciar sesión.');
+    if (params.get('logout')     === '1') showAlert('success', 'Sesión cerrada correctamente.');
+
+    // ── Estado de carga al enviar ──
+    document.getElementById('login-form').addEventListener('submit', function () {
+      var btn = document.getElementById('btn-submit');
+      btn.textContent = 'Verificando…';
+      btn.classList.add('loading');
+    });
+  </script>
+</body>
+</html>
